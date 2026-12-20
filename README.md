@@ -108,15 +108,15 @@ the whole account are not created as entities.
 | Group | Sensors |
 | --- | --- |
 | User | User name, Card status |
-| Totals | Total sessions, Total energy (kWh), Total charging time, Total costs |
+| Totals | Total sessions, Total energy (kWh), Total time, Total costs |
 | Today | Billed today |
-| Your share | Share of account usage (%), Fair share (%), Share minus fair share (%), Share vs fair share (%), Other users billed this month (EUR) |
+| Your share | Share mine (%), Share fair (%), Share difference (%), Share vs fair (%), Billed others this month (EUR) |
 | Diagnostic | API status, Last API update, Stored sessions, Billed this month |
 
 The **share sensors** replace the template helpers you would otherwise build by hand.
-"Share of account usage" is your billed usage divided by the billed usage of the whole
-account, "Fair share" is 100% divided by the number of active users, and
-"Share minus fair share" is the gap between the two in percentage points. The account totals
+"Share mine" is your billed usage divided by the billed usage of the whole
+account, "Share fair" is 100% divided by the number of active users, and
+"Share difference" is the gap between the two in percentage points. The account totals
 are only used inside these calculations and are not shown as entities.
 
 The **today** sensor replaces the daily Utility Meter helper: "Billed today" is the

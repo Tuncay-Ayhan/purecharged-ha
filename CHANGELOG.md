@@ -2,10 +2,10 @@
 
 ## 1.4.0
 
-- Clearer sensor names: Total sessions, Total energy, Total charging time, Total costs, Billed this month,
-  Billed today, Share of account usage, Fair share, Share minus fair share, Share vs fair share,
-  Other users billed this month, User name, Card status, Stored sessions.
-- Total charging time is now in hours (for example 74.14 h) instead of seconds, with an attribute
+- Clearer sensor names: Total sessions, Total energy, Total time, Total costs, Billed this month,
+  Billed today, Share mine, Share fair, Share difference, Share vs fair,
+  Billed others this month, User name, Card status, Stored sessions.
+- Total time is now in hours (for example 74.14 h) instead of seconds, with an attribute
   `formatted` such as "3 d 2 h 8 min". Home Assistant may show a one-time statistics unit repair
   for this sensor; choose to update the unit.
 - Unique IDs are unchanged, so history is kept. Existing entity IDs stay the same until you reset
