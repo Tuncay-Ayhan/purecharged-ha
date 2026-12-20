@@ -86,7 +86,7 @@ class PureChargedBaseSensor(CoordinatorEntity[PureChargedCoordinator], SensorEnt
         }
 
 class PureChargedUserSensor(PureChargedBaseSensor):
-    _attr_name = "User"
+    _attr_name = "User name"
     _attr_unique_id = "purecharged_user"
     _attr_icon = "mdi:account"
 
@@ -116,7 +116,7 @@ class PureChargedUserSensor(PureChargedBaseSensor):
 
 
 class PureChargedCardSensor(PureChargedBaseSensor):
-    _attr_name = "Charging card"
+    _attr_name = "Card status"
     _attr_unique_id = "purecharged_card_status"
     _attr_icon = "mdi:card-account-details"
 
@@ -160,7 +160,7 @@ class PureChargedSessionBaseSensor(PureChargedBaseSensor):
 
 
 class PureChargedSessionCountSensor(PureChargedSessionBaseSensor):
-    _attr_name = "Charging sessions"
+    _attr_name = "Total sessions"
     _attr_unique_id = "purecharged_session_count"
     _attr_icon = "mdi:counter"
 
@@ -169,7 +169,7 @@ class PureChargedSessionCountSensor(PureChargedSessionBaseSensor):
         return (self.coordinator.data.get("session_meta") or {}).get("total", len(self.sessions))
 
 class PureChargedSessionEnergySensor(PureChargedSessionBaseSensor):
-    _attr_name = "Charging energy"
+    _attr_name = "Total energy"
     _attr_unique_id = "purecharged_session_energy"
     _attr_icon = "mdi:lightning-bolt"
     _attr_device_class = SensorDeviceClass.ENERGY
@@ -181,7 +181,7 @@ class PureChargedSessionEnergySensor(PureChargedSessionBaseSensor):
         return self.stats.get("totalKwh")
 
 class PureChargedSessionDurationSensor(PureChargedSessionBaseSensor):
-    _attr_name = "Charging duration"
+    _attr_name = "Total charging time"
     _attr_unique_id = "purecharged_session_duration"
     _attr_icon = "mdi:timer-outline"
     _attr_device_class = SensorDeviceClass.DURATION
@@ -195,7 +195,7 @@ class PureChargedSessionDurationSensor(PureChargedSessionBaseSensor):
         return self.stats.get("totalDurationSeconds")
 
 class PureChargedSessionCostSensor(PureChargedSessionBaseSensor):
-    _attr_name = "Charging costs"
+    _attr_name = "Total costs"
     _attr_unique_id = "purecharged_session_cost"
     _attr_icon = "mdi:currency-eur"
     _attr_device_class = SensorDeviceClass.MONETARY
@@ -209,7 +209,7 @@ class PureChargedSessionCostSensor(PureChargedSessionBaseSensor):
 
 
 class PureChargedSessionHistoryCountSensor(PureChargedBaseSensor):
-    _attr_name = "Stored session history"
+    _attr_name = "Stored sessions"
     _attr_unique_id = "purecharged_session_history_count"
     _attr_icon = "mdi:database-clock"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -220,7 +220,7 @@ class PureChargedSessionHistoryCountSensor(PureChargedBaseSensor):
 
 
 class PureChargedUserUsageSensor(PureChargedBaseSensor):
-    _attr_name = "User billed usage"
+    _attr_name = "Billed this month"
     _attr_unique_id = "purecharged_user_usage"
     _attr_icon = "mdi:currency-eur"
     _attr_device_class = SensorDeviceClass.MONETARY
@@ -362,7 +362,7 @@ class PureChargedShareBaseSensor(PureChargedBaseSensor):
 
 
 class PureChargedUsageShareSensor(PureChargedShareBaseSensor):
-    _attr_name = "My share of usage"
+    _attr_name = "Share of account usage"
     _attr_unique_id = "purecharged_usage_share"
     _attr_icon = "mdi:chart-pie"
     _attr_native_unit_of_measurement = "%"
@@ -374,7 +374,7 @@ class PureChargedUsageShareSensor(PureChargedShareBaseSensor):
 
 
 class PureChargedFairShareSensor(PureChargedShareBaseSensor):
-    _attr_name = "Fair share per user"
+    _attr_name = "Fair share"
     _attr_unique_id = "purecharged_fair_share"
     _attr_icon = "mdi:scale-balance"
     _attr_native_unit_of_measurement = "%"
@@ -388,7 +388,7 @@ class PureChargedFairShareSensor(PureChargedShareBaseSensor):
 class PureChargedShareDifferenceSensor(PureChargedShareBaseSensor):
     """My share minus the fair share, in percentage points."""
 
-    _attr_name = "Share difference"
+    _attr_name = "Share minus fair share"
     _attr_unique_id = "purecharged_share_difference"
     _attr_icon = "mdi:plus-minus-variant"
     _attr_native_unit_of_measurement = "%"
@@ -404,7 +404,7 @@ class PureChargedShareDifferenceSensor(PureChargedShareBaseSensor):
 class PureChargedShareVsFairSensor(PureChargedShareBaseSensor):
     """My share compared to the fair share, as a relative percentage."""
 
-    _attr_name = "Share compared to fair share"
+    _attr_name = "Share vs fair share"
     _attr_unique_id = "purecharged_share_vs_fair"
     _attr_icon = "mdi:percent-outline"
     _attr_native_unit_of_measurement = "%"
@@ -418,7 +418,7 @@ class PureChargedShareVsFairSensor(PureChargedShareBaseSensor):
 
 
 class PureChargedOtherUsersUsageSensor(PureChargedShareBaseSensor):
-    _attr_name = "Other users usage"
+    _attr_name = "Other users billed this month"
     _attr_unique_id = "purecharged_other_users_usage"
     _attr_icon = "mdi:account-group-outline"
     _attr_device_class = SensorDeviceClass.MONETARY
@@ -434,7 +434,7 @@ class PureChargedOtherUsersUsageSensor(PureChargedShareBaseSensor):
 class PureChargedUserUsageTodaySensor(PureChargedBaseSensor):
     """Billed usage added today. Counts from the moment the integration was installed."""
 
-    _attr_name = "User billed usage today"
+    _attr_name = "Billed today"
     _attr_unique_id = "purecharged_user_usage_today"
     _attr_icon = "mdi:calendar-today"
     _attr_device_class = SensorDeviceClass.MONETARY

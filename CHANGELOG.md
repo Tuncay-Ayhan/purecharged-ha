@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+
+- Clearer sensor names: Total sessions, Total energy, Total charging time, Total costs, Billed this month,
+  Billed today, Share of account usage, Fair share, Share minus fair share, Share vs fair share,
+  Other users billed this month, User name, Card status, Stored sessions.
+- Unique IDs are unchanged, so history is kept. Existing entity IDs stay the same until you reset
+  them in the entity settings.
+
 ## 1.3.4
 
 - PureCharged answers a blocked login with HTTP 401 and the code TOO_MANY_ATTEMPTS, including how

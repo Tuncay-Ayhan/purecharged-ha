@@ -107,19 +107,19 @@ the whole account are not created as entities.
 
 | Group | Sensors |
 | --- | --- |
-| User | User, Charging card |
-| Totals | Charging sessions, Charging energy (kWh), Charging duration, Charging costs |
-| Today | User billed usage today |
-| Your share | My share of usage (%), Fair share per user (%), Share difference (%), Share compared to fair share (%), Other users usage (EUR) |
-| Diagnostic | API status, Last API update, Stored session history, User billed usage |
+| User | User name, Card status |
+| Totals | Total sessions, Total energy (kWh), Total charging time, Total costs |
+| Today | Billed today |
+| Your share | Share of account usage (%), Fair share (%), Share minus fair share (%), Share vs fair share (%), Other users billed this month (EUR) |
+| Diagnostic | API status, Last API update, Stored sessions, Billed this month |
 
 The **share sensors** replace the template helpers you would otherwise build by hand.
-"My share of usage" is your billed usage divided by the billed usage of the whole
-account, "Fair share per user" is 100% divided by the number of active users, and
-"Share difference" is the gap between the two in percentage points. The account totals
+"Share of account usage" is your billed usage divided by the billed usage of the whole
+account, "Fair share" is 100% divided by the number of active users, and
+"Share minus fair share" is the gap between the two in percentage points. The account totals
 are only used inside these calculations and are not shown as entities.
 
-The **today** sensor replaces the daily Utility Meter helper: "User billed usage today" is the
+The **today** sensor replaces the daily Utility Meter helper: "Billed today" is the
 billed usage added since midnight. It counts from the moment the integration is installed,
 because PureCharged only reports the running month.
 
@@ -128,6 +128,12 @@ charge cards).
 
 If you upgrade from 1.0.x, the removed account-wide sensors are cleaned up
 automatically.
+
+### Renamed sensors (1.4.0)
+
+Sensor names are now short and consistent. Entity IDs of existing sensors do not change on
+their own, so nothing breaks. To get the new IDs, open the sensor, go to the settings
+(cogwheel) and use the reset icon next to the entity ID.
 
 ## Installation
 
