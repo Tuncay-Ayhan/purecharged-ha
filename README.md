@@ -14,8 +14,8 @@
 
 A Home Assistant integration for your **PureCharged** charging account
 ([my.purecharged.com](https://my.purecharged.com/)). Sign in with your PureCharged
-account and Home Assistant shows your charging sessions, energy use, costs and
-charge card status.
+account and Home Assistant shows your billed usage, your share compared to other users
+and your charge card status.
 
 | | |
 | --- | --- |
@@ -153,7 +153,6 @@ dependencies: it uses the libraries that ship with Home Assistant.
 | Sensors became unavailable after you used the PureCharged website | The website login renewed the token. Use **Reconfigure** on the integration. |
 | "Reauthenticate" notice | The password was rejected. Enter the current password. |
 | "Different PureCharged account" when reconfiguring | Use the account the integration was set up with, or remove the integration and add it again. |
-| Session sensors are empty | The account has no sessions yet, or the sessions endpoint failed. Check the Home Assistant log for `Unable to update charging sessions`. |
 
 For bug reports, please [open an issue](https://github.com/Tuncay-Ayhan/purecharged-ha/issues)
 and include the relevant log lines (remove any email addresses first).
