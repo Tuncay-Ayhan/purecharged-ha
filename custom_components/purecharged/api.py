@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+import asyncio
+import time
 from typing import Any
 
 import aiohttp
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DEFAULT_API_BASE
+
+
+RATE_LIMIT_BLOCK_SECONDS = 1800
+_RATE_LIMIT_HINTS = ("too many", "te veel", "rate limit", "try again later", "later opnieuw")
 
 
 class PureChargedApiError(Exception):
@@ -31,7 +37,8 @@ class PureChargedApi:
         self.email = email
         self.password = password
         self._session = async_get_clientsession(hass)
-        self._login_lock = None
+        self._login_lock = asyncio.Lock()
+        self._blocked_until = 0.0
 
     def _headers(self) -> dict[str, str]:
         return {
@@ -61,10 +68,13 @@ class PureChargedApi:
                 json={"email": self.email, "password": self.password},
                 timeout=aiohttp.ClientTimeout(total=20),
             ) as response:
-                if response.status in (401, 403):
-                    raise PureChargedApiError("invalid_auth")
                 if response.status != 200:
                     text = (await response.text())[:500]
+                    if response.status == 429 or any(h in text.lower() for h in _RATE_LIMIT_HINTS):
+                        self._blocked_until = time.monotonic() + RATE_LIMIT_BLOCK_SECONDS
+                        raise PureChargedApiError("rate_limited")
+                    if response.status in (401, 403):
+                        raise PureChargedApiError("invalid_auth")
                     raise PureChargedApiError(f"Login failed (HTTP {response.status}): {text}")
                 result = await response.json()
         except PureChargedApiError:
@@ -79,7 +89,23 @@ class PureChargedApi:
         self.token = token
         self.device_token = data.get("deviceToken") or self.device_token
 
+    async def _async_relogin(self, failed_token: str) -> None:
+        """Sign in again, once, even when several requests fail at the same time.
+
+        Every login renews the token and signs you out of the website, and
+        PureCharged blocks accounts that log in too often. So only one login runs
+        at a time, a token that was already renewed is not renewed again, and
+        nothing is tried while PureCharged blocks the account.
+        """
+        async with self._login_lock:
+            if self.token != failed_token:
+                return
+            if time.monotonic() < self._blocked_until:
+                raise PureChargedApiError("rate_limited")
+            await self._login()
+
     async def _get(self, path: str, retry_auth: bool = True) -> dict[str, Any]:
+        used_token = self.token
         try:
             async with self._session.get(
                 f"{self.base_url}/{path.lstrip('/')}",
@@ -88,9 +114,12 @@ class PureChargedApi:
             ) as response:
                 if response.status in (401, 403):
                     if retry_auth and self.email and self.password:
-                        await self._login()
+                        await self._async_relogin(used_token)
                         return await self._get(path, retry_auth=False)
                     raise PureChargedApiError("invalid_auth")
+                if response.status == 429:
+                    self._blocked_until = time.monotonic() + RATE_LIMIT_BLOCK_SECONDS
+                    raise PureChargedApiError("rate_limited")
                 if response.status != 200:
                     text = (await response.text())[:500]
                     raise PureChargedApiError(f"HTTP {response.status}: {text}")
@@ -163,7 +192,10 @@ class PureChargedApi:
                 timeout=aiohttp.ClientTimeout(total=25),
             ) as response:
                 if response.status in (401, 403):
-                    raise PureChargedApiError("invalid_auth")
+                    # The other requests of this update just worked with this token,
+                    # so this is a permission problem, not an expired login. Do not
+                    # sign in again: every login signs you out of the website.
+                    raise PureChargedApiError("sessions_forbidden")
                 if response.status != 200:
                     body = (await response.text())[:300]
                     raise PureChargedApiError(f"Sessions API HTTP {response.status}: {body}")
@@ -176,14 +208,7 @@ class PureChargedApi:
                 return result
 
         try:
-            try:
-                return await request_sessions()
-            except PureChargedApiError as err:
-                if str(err) != "invalid_auth" or not self.email or not self.password:
-                    raise
-                await self._login()
-                headers["Authorization"] = f"Bearer {self.token}"
-                return await request_sessions()
+            return await request_sessions()
         except PureChargedApiError:
             raise
         except (aiohttp.ClientError, TimeoutError) as err:

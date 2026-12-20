@@ -156,6 +156,7 @@ dependencies: it uses the libraries that ship with Home Assistant.
 | Problem | Solution |
 | --- | --- |
 | Sensors became unavailable after you used the PureCharged website | The website login renewed the token. Use **Reconfigure** on the integration. |
+| "Too many attempts" or the website says "Te veel inlogpogingen" | PureCharged blocks logins for a while. Do not try again for about 30 minutes, also not on the website. Then use **Reauthenticate** or **Reconfigure** once. |
 | "Reauthenticate" notice | The password was rejected. Enter the current password. |
 | "Different PureCharged account" when reconfiguring | Use the account the integration was set up with, or remove the integration and add it again. |
 

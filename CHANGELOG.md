@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.2
+
+- Fixed: too many logins. When the token expired, three requests each signed in at the same time,
+  which also signed you out of the website. PureCharged then blocked the account for a while
+  ("Te veel inlogpogingen") and the integration asked to reauthenticate. Now only one login runs
+  at a time, a renewed token is reused, and a failing sessions request no longer triggers a login.
+- When PureCharged blocks logins, the integration waits 30 minutes instead of trying again, and
+  setup shows a clear "too many attempts" message.
+
 ## 1.3.1
 
 - Fixed: the session totals were always empty. The integration now reads the same data as

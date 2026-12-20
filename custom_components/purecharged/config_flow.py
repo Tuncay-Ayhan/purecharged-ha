@@ -39,7 +39,11 @@ class PureChargedConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             await api.async_test_connection()
         except PureChargedApiError as err:
             _LOGGER.error("PureCharged login failed: %s", err)
-            return None, "invalid_auth" if str(err) == "invalid_auth" else "cannot_connect"
+            if str(err) == "invalid_auth":
+                return None, "invalid_auth"
+            if str(err) == "rate_limited":
+                return None, "too_many_attempts"
+            return None, "cannot_connect"
         except Exception:
             _LOGGER.exception("Unexpected PureCharged login error")
             return None, "unknown"

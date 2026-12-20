@@ -105,4 +105,9 @@ class PureChargedCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 raise ConfigEntryAuthFailed(
                     "PureCharged rejected the stored login. Reconfigure the integration."
                 ) from err
+            if str(err) == "rate_limited":
+                raise UpdateFailed(
+                    "PureCharged is temporarily blocking logins for this account. "
+                    "The integration waits and tries again later."
+                ) from err
             raise UpdateFailed(str(err)) from err

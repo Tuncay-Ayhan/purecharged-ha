@@ -29,7 +29,8 @@
       "invalid_auth": "Ongeldig e-mailadres of wachtwoord.",
       "cannot_connect": "Kan geen verbinding maken met PureCharged (E-Flux).",
       "unknown": "Onverwachte fout.",
-      "wrong_account": "Deze login hoort bij een ander PureCharged-account. Gebruik het account waarmee de integratie is ingesteld, of verwijder de integratie en voeg hem opnieuw toe."
+      "wrong_account": "Deze login hoort bij een ander PureCharged-account. Gebruik het account waarmee de integratie is ingesteld, of verwijder de integratie en voeg hem opnieuw toe.",
+      "too_many_attempts": "PureCharged blokkeert inloggen een tijdje na te veel pogingen. Probeer het ongeveer 30 minuten niet opnieuw, ook niet op de website, en log daarna één keer in."
     },
     "abort": {
       "already_configured": "Dit PureCharged-account is al geconfigureerd.",
