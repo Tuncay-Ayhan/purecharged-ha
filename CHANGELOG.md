@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0
+
+- Slimmer sensor set. Removed: Last charging session, Last session cost incl. VAT, duration,
+  energy and operator, Charging sessions this year, Charging energy (total, month, year),
+  Charging duration, Charging costs (total, incl. VAT, month, year), Charging energy today and
+  Charging costs today. Existing entities are removed automatically.
+- Kept: user and card status, session counts, last session location, billed usage today,
+  the share sensors and the diagnostic sensors.
+
 ## 1.2.0
 
 - New "today" sensors: User billed usage today, Charging sessions today, Charging energy today,

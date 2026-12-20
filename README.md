@@ -84,13 +84,12 @@ welcome via [issues](https://github.com/Tuncay-Ayhan/purecharged-ha/issues).
 
 - User and charge card status
 - Your share of the billed usage compared to a fair share per user
-- Charging sessions: total count, energy (kWh), duration and costs
-- Costs including VAT
-- Totals per **month** and per **year** (sessions, energy, costs)
-- **Last session** details: time, location, operator, energy, duration, cost incl. VAT
+- Charging sessions: total count, this month and today
+- Location of the last session
+- Billed usage today
 - Active (not yet ended) charging sessions
 - Session history stored locally in Home Assistant, deduplicated and capped at
-  5000 sessions, so statistics keep working beyond what the API returns at once
+  5000 sessions, so counts keep working beyond what the API returns at once
 - Diagnostic sensors: API status, last API update, stored history size, billed usage
 - Token is saved after every refresh, so a Home Assistant restart does not need a new login
 - If your password is rejected, Home Assistant asks you to sign in again
@@ -111,11 +110,9 @@ the whole account are not created as entities.
 | Group | Sensors |
 | --- | --- |
 | User | User, Charging card |
-| Totals | Charging sessions, Charging energy, Charging duration, Charging costs, Charging costs incl. VAT |
-| Month / year | Charging sessions / energy / costs this month and this year |
-| Last session | Last charging session, Last session location, operator, energy, cost incl. VAT, duration |
-| Today | User billed usage today, Charging sessions / energy / costs today |
-| Active | Active charging sessions |
+| Sessions | Charging sessions, Charging sessions this month, Charging sessions today, Active charging sessions |
+| Last session | Last session location |
+| Today | User billed usage today |
 | Your share | My share of usage (%), Fair share per user (%), Share difference (%), Share compared to fair share (%), Other users usage (EUR) |
 | Diagnostic | API status, Last API update, Stored session history, User billed usage |
 
@@ -125,14 +122,9 @@ account, "Fair share per user" is 100% divided by the number of active users, an
 "Share difference" is the gap between the two in percentage points. The account totals
 are only used inside these calculations and are not shown as entities.
 
-The **today** sensors replace the daily Utility Meter helpers: "User billed usage today" is the
+The **today** sensor replaces the daily Utility Meter helper: "User billed usage today" is the
 billed usage added since midnight. It counts from the moment the integration is installed,
-because PureCharged only reports the running month. If you do not want a sensor, disable it
-under **Settings → Devices & services → Entities**.
-
-Note: the "costs this month" and "costs this year" sensors are the amount **excluding VAT**
-as reported by the operator; "Charging costs incl. VAT" and "Last session cost incl. VAT"
-include VAT.
+because PureCharged only reports the running month.
 
 If you upgrade from 1.0.x, the removed account-wide sensors are cleaned up
 automatically.

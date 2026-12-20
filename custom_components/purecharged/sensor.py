@@ -20,6 +20,22 @@ REMOVED_UNIQUE_IDS = (
     "purecharged_active_users",
     "purecharged_active_connectors",
     "purecharged_evse_controllers",
+    "purecharged_session_energy",
+    "purecharged_session_duration",
+    "purecharged_session_cost",
+    "purecharged_last_session",
+    "purecharged_session_cost_incl_vat",
+    "purecharged_energy_this_month",
+    "purecharged_costs_this_month",
+    "purecharged_sessions_this_year",
+    "purecharged_energy_this_year",
+    "purecharged_costs_this_year",
+    "purecharged_last_session_operator",
+    "purecharged_last_session_energy",
+    "purecharged_last_session_cost_incl_vat",
+    "purecharged_last_session_duration",
+    "purecharged_energy_today",
+    "purecharged_costs_today",
 )
 
 
@@ -36,32 +52,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         PureChargedUserSensor(coordinator),
         PureChargedCardSensor(coordinator),
         PureChargedSessionCountSensor(coordinator),
-        PureChargedSessionEnergySensor(coordinator),
-        PureChargedSessionDurationSensor(coordinator),
-        PureChargedSessionCostSensor(coordinator),
         PureChargedActiveSessionsSensor(coordinator),
-        PureChargedLastSessionSensor(coordinator),
         PureChargedSessionHistoryCountSensor(coordinator),
         PureChargedUserUsageSensor(coordinator),
         PureChargedStatusSensor(coordinator),
         PureChargedLastUpdateSensor(coordinator),
         # Additive entities: existing unique IDs above remain unchanged.
-        PureChargedSessionCostInclVatSensor(coordinator),
         PureChargedSessionsThisMonthSensor(coordinator),
-        PureChargedEnergyThisMonthSensor(coordinator),
-        PureChargedCostsThisMonthSensor(coordinator),
-        PureChargedSessionsThisYearSensor(coordinator),
-        PureChargedEnergyThisYearSensor(coordinator),
-        PureChargedCostsThisYearSensor(coordinator),
         PureChargedLastSessionLocationSensor(coordinator),
-        PureChargedLastSessionOperatorSensor(coordinator),
-        PureChargedLastSessionEnergySensor(coordinator),
-        PureChargedLastSessionCostInclVatSensor(coordinator),
-        PureChargedLastSessionDurationSensor(coordinator),
         PureChargedUserUsageTodaySensor(coordinator),
         PureChargedSessionsTodaySensor(coordinator),
-        PureChargedEnergyTodaySensor(coordinator),
-        PureChargedCostsTodaySensor(coordinator),
         PureChargedUsageShareSensor(coordinator),
         PureChargedFairShareSensor(coordinator),
         PureChargedShareDifferenceSensor(coordinator),
@@ -169,46 +169,6 @@ class PureChargedSessionCountSensor(PureChargedSessionBaseSensor):
         return (self.coordinator.data.get("session_meta") or {}).get("total", len(self.sessions))
 
 
-class PureChargedSessionEnergySensor(PureChargedSessionBaseSensor):
-    _attr_name = "Charging energy"
-    _attr_unique_id = "purecharged_session_energy"
-    _attr_icon = "mdi:lightning-bolt"
-    _attr_device_class = SensorDeviceClass.ENERGY
-    _attr_native_unit_of_measurement = "kWh"
-    _attr_state_class = SensorStateClass.TOTAL
-
-    @property
-    def native_value(self):
-        return self.stats.get("totalKwh")
-
-
-class PureChargedSessionDurationSensor(PureChargedSessionBaseSensor):
-    _attr_name = "Charging duration"
-    _attr_unique_id = "purecharged_session_duration"
-    _attr_icon = "mdi:timer-outline"
-    _attr_device_class = SensorDeviceClass.DURATION
-    _attr_native_unit_of_measurement = "s"
-    _attr_state_class = SensorStateClass.TOTAL
-
-    @property
-    def native_value(self):
-        return self.stats.get("totalDurationSeconds")
-
-
-class PureChargedSessionCostSensor(PureChargedSessionBaseSensor):
-    _attr_name = "Charging costs"
-    _attr_unique_id = "purecharged_session_cost"
-    _attr_icon = "mdi:currency-eur"
-    _attr_device_class = SensorDeviceClass.MONETARY
-    _attr_native_unit_of_measurement = "EUR"
-    _attr_suggested_display_precision = 2
-    _attr_state_class = SensorStateClass.TOTAL
-
-    @property
-    def native_value(self):
-        return self.stats.get("totalCosts")
-
-
 class PureChargedActiveSessionsSensor(PureChargedSessionBaseSensor):
     _attr_name = "Active charging sessions"
     _attr_unique_id = "purecharged_active_sessions"
@@ -222,32 +182,6 @@ class PureChargedActiveSessionsSensor(PureChargedSessionBaseSensor):
     def extra_state_attributes(self):
         active = [self.session_attributes(session) for session in self.sessions if not session.get("endedAt")]
         return {"sessions": active}
-
-
-class PureChargedLastSessionSensor(PureChargedSessionBaseSensor):
-    _attr_name = "Last charging session"
-    _attr_unique_id = "purecharged_last_session"
-    _attr_icon = "mdi:history"
-    _attr_device_class = SensorDeviceClass.TIMESTAMP
-
-    @property
-    def _latest_session(self) -> dict | None:
-        if self.sessions:
-            return max(
-                self.sessions,
-                key=lambda item: item.get("startedAt") or item.get("createdAt") or "",
-            )
-        return self.coordinator.session_store.latest()
-
-    @property
-    def native_value(self):
-        session = self._latest_session
-        return (session or {}).get("endedAt") or (session or {}).get("startedAt")
-
-    @property
-    def extra_state_attributes(self):
-        session = self._latest_session
-        return self.session_attributes(session) if session else {}
 
 
 class PureChargedSessionHistoryCountSensor(PureChargedBaseSensor):
@@ -361,20 +295,6 @@ class PureChargedExtendedSessionSensor(PureChargedSessionBaseSensor):
         return output
 
 
-class PureChargedSessionCostInclVatSensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Charging costs incl. VAT"
-    _attr_unique_id = "purecharged_session_cost_incl_vat"
-    _attr_icon = "mdi:cash-check"
-    _attr_device_class = SensorDeviceClass.MONETARY
-    _attr_native_unit_of_measurement = "EUR"
-    _attr_suggested_display_precision = 2
-    _attr_state_class = SensorStateClass.TOTAL
-
-    @property
-    def native_value(self):
-        return round(sum(self._vat_cost(item) for item in self.sessions), 2)
-
-
 class PureChargedSessionsThisMonthSensor(PureChargedExtendedSessionSensor):
     _attr_name = "Charging sessions this month"
     _attr_unique_id = "purecharged_sessions_this_month"
@@ -383,72 +303,6 @@ class PureChargedSessionsThisMonthSensor(PureChargedExtendedSessionSensor):
     @property
     def native_value(self):
         return len(self._period_sessions("month"))
-
-
-class PureChargedEnergyThisMonthSensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Charging energy this month"
-    _attr_unique_id = "purecharged_energy_this_month"
-    _attr_icon = "mdi:lightning-bolt"
-    _attr_device_class = SensorDeviceClass.ENERGY
-    _attr_native_unit_of_measurement = "kWh"
-    _attr_suggested_display_precision = 3
-    _attr_state_class = SensorStateClass.TOTAL
-
-    @property
-    def native_value(self):
-        return round(sum(self._energy(item) for item in self._period_sessions("month")), 3)
-
-
-class PureChargedCostsThisMonthSensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Charging costs this month"
-    _attr_unique_id = "purecharged_costs_this_month"
-    _attr_icon = "mdi:currency-eur"
-    _attr_device_class = SensorDeviceClass.MONETARY
-    _attr_native_unit_of_measurement = "EUR"
-    _attr_suggested_display_precision = 2
-    _attr_state_class = SensorStateClass.TOTAL
-
-    @property
-    def native_value(self):
-        return round(sum(self._ex_vat_cost(item) for item in self._period_sessions("month")), 2)
-
-
-class PureChargedSessionsThisYearSensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Charging sessions this year"
-    _attr_unique_id = "purecharged_sessions_this_year"
-    _attr_icon = "mdi:calendar"
-
-    @property
-    def native_value(self):
-        return len(self._period_sessions("year"))
-
-
-class PureChargedEnergyThisYearSensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Charging energy this year"
-    _attr_unique_id = "purecharged_energy_this_year"
-    _attr_icon = "mdi:lightning-bolt"
-    _attr_device_class = SensorDeviceClass.ENERGY
-    _attr_native_unit_of_measurement = "kWh"
-    _attr_suggested_display_precision = 3
-    _attr_state_class = SensorStateClass.TOTAL
-
-    @property
-    def native_value(self):
-        return round(sum(self._energy(item) for item in self._period_sessions("year")), 3)
-
-
-class PureChargedCostsThisYearSensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Charging costs this year"
-    _attr_unique_id = "purecharged_costs_this_year"
-    _attr_icon = "mdi:currency-eur"
-    _attr_device_class = SensorDeviceClass.MONETARY
-    _attr_native_unit_of_measurement = "EUR"
-    _attr_suggested_display_precision = 2
-    _attr_state_class = SensorStateClass.TOTAL
-
-    @property
-    def native_value(self):
-        return round(sum(self._ex_vat_cost(item) for item in self._period_sessions("year")), 2)
 
 
 class PureChargedLastSessionLocationSensor(PureChargedExtendedSessionSensor):
@@ -462,63 +316,6 @@ class PureChargedLastSessionLocationSensor(PureChargedExtendedSessionSensor):
         location = session.get("location") or {}
         parts = [location.get("address"), location.get("postalCode"), location.get("city")]
         return ", ".join(str(part).strip() for part in parts if part)
-
-
-class PureChargedLastSessionOperatorSensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Last session operator"
-    _attr_unique_id = "purecharged_last_session_operator"
-    _attr_icon = "mdi:ev-station"
-
-    @property
-    def native_value(self):
-        session = self.latest_session or {}
-        return (session.get("externalProvider") or {}).get("name")
-
-
-class PureChargedLastSessionEnergySensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Last session energy"
-    _attr_unique_id = "purecharged_last_session_energy"
-    _attr_icon = "mdi:lightning-bolt"
-    _attr_device_class = SensorDeviceClass.ENERGY
-    _attr_native_unit_of_measurement = "kWh"
-    _attr_suggested_display_precision = 3
-    _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def native_value(self):
-        session = self.latest_session or {}
-        value = session.get("kwh")
-        return round(float(value), 3) if value is not None else None
-
-
-class PureChargedLastSessionCostInclVatSensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Last session cost incl. VAT"
-    _attr_unique_id = "purecharged_last_session_cost_incl_vat"
-    _attr_icon = "mdi:cash-check"
-    _attr_device_class = SensorDeviceClass.MONETARY
-    _attr_native_unit_of_measurement = "EUR"
-    _attr_suggested_display_precision = 2
-    _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def native_value(self):
-        session = self.latest_session
-        return round(self._vat_cost(session), 2) if session else None
-
-
-class PureChargedLastSessionDurationSensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Last session duration"
-    _attr_unique_id = "purecharged_last_session_duration"
-    _attr_icon = "mdi:timer-outline"
-    _attr_device_class = SensorDeviceClass.DURATION
-    _attr_native_unit_of_measurement = "s"
-    _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def native_value(self):
-        session = self.latest_session or {}
-        value = session.get("durationSeconds")
-        return round(float(value)) if value is not None else None
 
 
 class PureChargedShareBaseSensor(PureChargedBaseSensor):
@@ -660,29 +457,3 @@ class PureChargedSessionsTodaySensor(PureChargedExtendedSessionSensor):
     @property
     def native_value(self):
         return len(self._period_sessions("day"))
-
-
-class PureChargedEnergyTodaySensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Charging energy today"
-    _attr_unique_id = "purecharged_energy_today"
-    _attr_icon = "mdi:lightning-bolt"
-    _attr_device_class = SensorDeviceClass.ENERGY
-    _attr_native_unit_of_measurement = "kWh"
-    _attr_suggested_display_precision = 3
-
-    @property
-    def native_value(self):
-        return round(sum(self._energy(item) for item in self._period_sessions("day")), 3)
-
-
-class PureChargedCostsTodaySensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Charging costs today"
-    _attr_unique_id = "purecharged_costs_today"
-    _attr_icon = "mdi:currency-eur"
-    _attr_device_class = SensorDeviceClass.MONETARY
-    _attr_native_unit_of_measurement = "EUR"
-    _attr_suggested_display_precision = 2
-
-    @property
-    def native_value(self):
-        return round(sum(self._ex_vat_cost(item) for item in self._period_sessions("day")), 2)
