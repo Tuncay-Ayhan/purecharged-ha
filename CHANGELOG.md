@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2
+
+- Total time is rounded to four decimals of an hour, so converting it back to seconds matches the
+  website to the second.
+- Small clean-ups in the README and code comments.
+
 ## 1.4.1
 
 - New sensor **Billed others today**: billed usage of the other users added today (same method as Billed today).

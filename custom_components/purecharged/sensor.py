@@ -195,7 +195,7 @@ class PureChargedSessionDurationSensor(PureChargedSessionBaseSensor):
         seconds = self.stats.get("totalDurationSeconds")
         if seconds is None:
             return None
-        return round(float(seconds) / 3600, 2)
+        return round(float(seconds) / 3600, 4)
 
     @property
     def extra_state_attributes(self):
@@ -401,7 +401,7 @@ class PureChargedFairShareSensor(PureChargedShareBaseSensor):
 
 
 class PureChargedShareDifferenceSensor(PureChargedShareBaseSensor):
-    """My share minus the fair share, in percentage points."""
+    """Your share minus the fair share, in percentage points."""
 
     _attr_name = "Share difference"
     _attr_unique_id = "purecharged_share_difference"
@@ -417,7 +417,7 @@ class PureChargedShareDifferenceSensor(PureChargedShareBaseSensor):
 
 
 class PureChargedShareVsFairSensor(PureChargedShareBaseSensor):
-    """My share compared to the fair share, as a relative percentage."""
+    """Your share compared to the fair share, as a relative percentage."""
 
     _attr_name = "Share vs fair"
     _attr_unique_id = "purecharged_share_vs_fair"

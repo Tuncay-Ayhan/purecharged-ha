@@ -129,12 +129,6 @@ charge cards).
 If you upgrade from 1.0.x, the removed account-wide sensors are cleaned up
 automatically.
 
-### Renamed sensors (1.4.0)
-
-Sensor names are now short and consistent. Entity IDs of existing sensors do not change on
-their own, so nothing breaks. To get the new IDs, open the sensor, go to the settings
-(cogwheel) and use the reset icon next to the entity ID.
-
 ## Installation
 
 ### HACS custom repository (recommended)
