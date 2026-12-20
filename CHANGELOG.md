@@ -6,8 +6,9 @@
   energy and operator, Charging sessions this year, Charging energy (total, month, year),
   Charging duration, Charging costs (total, incl. VAT, month, year), Charging energy today and
   Charging costs today. Existing entities are removed automatically.
-- Kept: user and card status, session counts, last session location, billed usage today,
-  the share sensors and the diagnostic sensors.
+- Also removed all session sensors: Charging sessions (total, this month, today), Active charging
+  sessions and Last session location.
+- Kept: user and card status, billed usage today, the share sensors and the diagnostic sensors.
 
 ## 1.2.0
 

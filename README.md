@@ -84,12 +84,9 @@ welcome via [issues](https://github.com/Tuncay-Ayhan/purecharged-ha/issues).
 
 - User and charge card status
 - Your share of the billed usage compared to a fair share per user
-- Charging sessions: total count, this month and today
-- Location of the last session
 - Billed usage today
-- Active (not yet ended) charging sessions
 - Session history stored locally in Home Assistant, deduplicated and capped at
-  5000 sessions, so counts keep working beyond what the API returns at once
+  5000 sessions
 - Diagnostic sensors: API status, last API update, stored history size, billed usage
 - Token is saved after every refresh, so a Home Assistant restart does not need a new login
 - If your password is rejected, Home Assistant asks you to sign in again
@@ -110,8 +107,6 @@ the whole account are not created as entities.
 | Group | Sensors |
 | --- | --- |
 | User | User, Charging card |
-| Sessions | Charging sessions, Charging sessions this month, Charging sessions today, Active charging sessions |
-| Last session | Last session location |
 | Today | User billed usage today |
 | Your share | My share of usage (%), Fair share per user (%), Share difference (%), Share compared to fair share (%), Other users usage (EUR) |
 | Diagnostic | API status, Last API update, Stored session history, User billed usage |

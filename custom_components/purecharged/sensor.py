@@ -36,6 +36,11 @@ REMOVED_UNIQUE_IDS = (
     "purecharged_last_session_duration",
     "purecharged_energy_today",
     "purecharged_costs_today",
+    "purecharged_session_count",
+    "purecharged_active_sessions",
+    "purecharged_sessions_this_month",
+    "purecharged_last_session_location",
+    "purecharged_sessions_today",
 )
 
 
@@ -51,17 +56,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     async_add_entities([
         PureChargedUserSensor(coordinator),
         PureChargedCardSensor(coordinator),
-        PureChargedSessionCountSensor(coordinator),
-        PureChargedActiveSessionsSensor(coordinator),
         PureChargedSessionHistoryCountSensor(coordinator),
         PureChargedUserUsageSensor(coordinator),
         PureChargedStatusSensor(coordinator),
         PureChargedLastUpdateSensor(coordinator),
         # Additive entities: existing unique IDs above remain unchanged.
-        PureChargedSessionsThisMonthSensor(coordinator),
-        PureChargedLastSessionLocationSensor(coordinator),
         PureChargedUserUsageTodaySensor(coordinator),
-        PureChargedSessionsTodaySensor(coordinator),
         PureChargedUsageShareSensor(coordinator),
         PureChargedFairShareSensor(coordinator),
         PureChargedShareDifferenceSensor(coordinator),
@@ -157,31 +157,6 @@ class PureChargedSessionBaseSensor(PureChargedBaseSensor):
             "city": location.get("city"),
             "country": location.get("countryCode"),
         }
-
-
-class PureChargedSessionCountSensor(PureChargedSessionBaseSensor):
-    _attr_name = "Charging sessions"
-    _attr_unique_id = "purecharged_session_count"
-    _attr_icon = "mdi:counter"
-
-    @property
-    def native_value(self):
-        return (self.coordinator.data.get("session_meta") or {}).get("total", len(self.sessions))
-
-
-class PureChargedActiveSessionsSensor(PureChargedSessionBaseSensor):
-    _attr_name = "Active charging sessions"
-    _attr_unique_id = "purecharged_active_sessions"
-    _attr_icon = "mdi:ev-station"
-
-    @property
-    def native_value(self):
-        return sum(1 for session in self.sessions if not session.get("endedAt"))
-
-    @property
-    def extra_state_attributes(self):
-        active = [self.session_attributes(session) for session in self.sessions if not session.get("endedAt")]
-        return {"sessions": active}
 
 
 class PureChargedSessionHistoryCountSensor(PureChargedBaseSensor):
@@ -293,29 +268,6 @@ class PureChargedExtendedSessionSensor(PureChargedSessionBaseSensor):
             elif period == "year" and local_stamp.year == now.year:
                 output.append(session)
         return output
-
-
-class PureChargedSessionsThisMonthSensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Charging sessions this month"
-    _attr_unique_id = "purecharged_sessions_this_month"
-    _attr_icon = "mdi:calendar-month"
-
-    @property
-    def native_value(self):
-        return len(self._period_sessions("month"))
-
-
-class PureChargedLastSessionLocationSensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Last session location"
-    _attr_unique_id = "purecharged_last_session_location"
-    _attr_icon = "mdi:map-marker"
-
-    @property
-    def native_value(self):
-        session = self.latest_session or {}
-        location = session.get("location") or {}
-        parts = [location.get("address"), location.get("postalCode"), location.get("city")]
-        return ", ".join(str(part).strip() for part in parts if part)
 
 
 class PureChargedShareBaseSensor(PureChargedBaseSensor):
@@ -447,13 +399,3 @@ class PureChargedUserUsageTodaySensor(PureChargedBaseSensor):
         except (TypeError, ValueError):
             return None
         return self.coordinator.day_baseline.today("user", current)
-
-
-class PureChargedSessionsTodaySensor(PureChargedExtendedSessionSensor):
-    _attr_name = "Charging sessions today"
-    _attr_unique_id = "purecharged_sessions_today"
-    _attr_icon = "mdi:calendar-today"
-
-    @property
-    def native_value(self):
-        return len(self._period_sessions("day"))
