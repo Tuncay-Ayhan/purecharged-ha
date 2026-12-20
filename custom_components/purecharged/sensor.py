@@ -58,6 +58,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         PureChargedLastSessionEnergySensor(coordinator),
         PureChargedLastSessionCostInclVatSensor(coordinator),
         PureChargedLastSessionDurationSensor(coordinator),
+        PureChargedUserUsageTodaySensor(coordinator),
+        PureChargedSessionsTodaySensor(coordinator),
+        PureChargedEnergyTodaySensor(coordinator),
+        PureChargedCostsTodaySensor(coordinator),
         PureChargedUsageShareSensor(coordinator),
         PureChargedFairShareSensor(coordinator),
         PureChargedShareDifferenceSensor(coordinator),
@@ -350,6 +354,8 @@ class PureChargedExtendedSessionSensor(PureChargedSessionBaseSensor):
             local_stamp = stamp.astimezone()
             if period == "month" and (local_stamp.year, local_stamp.month) == (now.year, now.month):
                 output.append(session)
+            elif period == "day" and local_stamp.date() == now.date():
+                output.append(session)
             elif period == "year" and local_stamp.year == now.year:
                 output.append(session)
         return output
@@ -625,3 +631,58 @@ class PureChargedOtherUsersUsageSensor(PureChargedShareBaseSensor):
         if self._user_usage is None or self._account_usage is None:
             return None
         return round(self._account_usage - self._user_usage, 2)
+
+
+class PureChargedUserUsageTodaySensor(PureChargedBaseSensor):
+    """Billed usage added today. Counts from the moment the integration was installed."""
+
+    _attr_name = "User billed usage today"
+    _attr_unique_id = "purecharged_user_usage_today"
+    _attr_icon = "mdi:calendar-today"
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_native_unit_of_measurement = "EUR"
+    _attr_suggested_display_precision = 2
+
+    @property
+    def native_value(self):
+        try:
+            current = float(self.coordinator.data["user"].get("usage"))
+        except (TypeError, ValueError):
+            return None
+        return self.coordinator.day_baseline.today("user", current)
+
+
+class PureChargedSessionsTodaySensor(PureChargedExtendedSessionSensor):
+    _attr_name = "Charging sessions today"
+    _attr_unique_id = "purecharged_sessions_today"
+    _attr_icon = "mdi:calendar-today"
+
+    @property
+    def native_value(self):
+        return len(self._period_sessions("day"))
+
+
+class PureChargedEnergyTodaySensor(PureChargedExtendedSessionSensor):
+    _attr_name = "Charging energy today"
+    _attr_unique_id = "purecharged_energy_today"
+    _attr_icon = "mdi:lightning-bolt"
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_native_unit_of_measurement = "kWh"
+    _attr_suggested_display_precision = 3
+
+    @property
+    def native_value(self):
+        return round(sum(self._energy(item) for item in self._period_sessions("day")), 3)
+
+
+class PureChargedCostsTodaySensor(PureChargedExtendedSessionSensor):
+    _attr_name = "Charging costs today"
+    _attr_unique_id = "purecharged_costs_today"
+    _attr_icon = "mdi:currency-eur"
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_native_unit_of_measurement = "EUR"
+    _attr_suggested_display_precision = 2
+
+    @property
+    def native_value(self):
+        return round(sum(self._ex_vat_cost(item) for item in self._period_sessions("day")), 2)

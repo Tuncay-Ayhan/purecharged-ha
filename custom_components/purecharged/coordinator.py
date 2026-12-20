@@ -11,7 +11,9 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .api import PureChargedApi, PureChargedApiError
 from .const import CONF_DEVICE_TOKEN, CONF_TOKEN, DEFAULT_SCAN_INTERVAL
-from .storage import PureChargedSessionStore
+from homeassistant.util import dt as dt_util
+
+from .storage import PureChargedDayBaseline, PureChargedSessionStore
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -23,6 +25,7 @@ class PureChargedCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.api = api
         self.entry = entry
         self.session_store = PureChargedSessionStore(hass, entry.entry_id)
+        self.day_baseline = PureChargedDayBaseline(hass, entry.entry_id)
         self.last_update_success_time: datetime | None = None
         self.last_session_update_error: str | None = None
         super().__init__(
@@ -36,6 +39,21 @@ class PureChargedCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def async_load_history(self) -> None:
         await self.session_store.async_load()
+        await self.day_baseline.async_load()
+
+    @staticmethod
+    def _usage_values(data: dict[str, Any]) -> dict[str, float | None]:
+        def number(value: Any) -> float | None:
+            try:
+                return float(value)
+            except (TypeError, ValueError):
+                return None
+
+        user = data.get("user") or {}
+        return {
+            "user": number(user.get("usage")),
+            "account": number((user.get("account") or {}).get("usage")),
+        }
 
     def _persist_tokens(self) -> None:
         """Store a refreshed token so a restart does not need a new login."""
@@ -76,6 +94,9 @@ class PureChargedCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.last_session_update_error = str(err)
                 _LOGGER.warning("Unable to update charging sessions: %s", err)
 
+            await self.day_baseline.async_update(
+                dt_util.now().date().isoformat(), self._usage_values(data)
+            )
             self._persist_tokens()
             self.last_update_success_time = datetime.now(timezone.utc)
             return data

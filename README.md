@@ -114,6 +114,7 @@ the whole account are not created as entities.
 | Totals | Charging sessions, Charging energy, Charging duration, Charging costs, Charging costs incl. VAT |
 | Month / year | Charging sessions / energy / costs this month and this year |
 | Last session | Last charging session, Last session location, operator, energy, cost incl. VAT, duration |
+| Today | User billed usage today, Charging sessions / energy / costs today |
 | Active | Active charging sessions |
 | Your share | My share of usage (%), Fair share per user (%), Share difference (%), Share compared to fair share (%), Other users usage (EUR) |
 | Diagnostic | API status, Last API update, Stored session history, User billed usage |
@@ -123,6 +124,11 @@ The **share sensors** replace the template helpers you would otherwise build by 
 account, "Fair share per user" is 100% divided by the number of active users, and
 "Share difference" is the gap between the two in percentage points. The account totals
 are only used inside these calculations and are not shown as entities.
+
+The **today** sensors replace the daily Utility Meter helpers: "User billed usage today" is the
+billed usage added since midnight. It counts from the moment the integration is installed,
+because PureCharged only reports the running month. If you do not want a sensor, disable it
+under **Settings → Devices & services → Entities**.
 
 Note: the "costs this month" and "costs this year" sensors are the amount **excluding VAT**
 as reported by the operator; "Charging costs incl. VAT" and "Last session cost incl. VAT"

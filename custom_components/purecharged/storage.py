@@ -61,3 +61,54 @@ class PureChargedSessionStore:
             self.sessions.values(),
             key=lambda item: item.get("startedAt") or item.get("createdAt") or "",
         )
+
+
+class PureChargedDayBaseline:
+    """Remembers the usage at the start of the day, so "today" can be calculated.
+
+    PureCharged reports billed usage for the running month. The value for today is
+    the current usage minus the last value seen before midnight. A month rollover
+    (the usage drops back) is handled as a reset.
+    """
+
+    def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
+        self._store = Store[dict[str, Any]](hass, 1, f"purecharged_day_baseline_{entry_id}")
+        self.data: dict[str, Any] = {
+            "date": None,
+            "base": {},
+            "last": {},
+        }
+
+    async def async_load(self) -> None:
+        stored = await self._store.async_load()
+        if isinstance(stored, dict):
+            self.data["date"] = stored.get("date")
+            self.data["base"] = dict(stored.get("base") or {})
+            self.data["last"] = dict(stored.get("last") or {})
+
+    async def async_update(self, today: str, values: dict[str, float | None]) -> None:
+        changed = False
+        if self.data["date"] != today:
+            for key, value in values.items():
+                last = self.data["last"].get(key)
+                self.data["base"][key] = last if last is not None else value
+            self.data["date"] = today
+            changed = True
+        for key, value in values.items():
+            if value is not None and self.data["last"].get(key) != value:
+                self.data["last"][key] = value
+                changed = True
+            if key not in self.data["base"] and value is not None:
+                self.data["base"][key] = value
+                changed = True
+        if changed:
+            await self._store.async_save(self.data)
+
+    def today(self, key: str, current: float | None) -> float | None:
+        base = self.data["base"].get(key)
+        if current is None or base is None:
+            return None
+        delta = current - base
+        if delta < 0:
+            delta = current
+        return round(delta, 2)

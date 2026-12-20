@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- New "today" sensors: User billed usage today, Charging sessions today, Charging energy today,
+  Charging costs today. They replace daily Utility Meter helpers.
+
 ## 1.1.0
 
 - Only user related sensors remain. Removed: Account, Account billed usage, Active users,
