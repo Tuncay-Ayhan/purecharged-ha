@@ -20,9 +20,6 @@ REMOVED_UNIQUE_IDS = (
     "purecharged_active_users",
     "purecharged_active_connectors",
     "purecharged_evse_controllers",
-    "purecharged_session_energy",
-    "purecharged_session_duration",
-    "purecharged_session_cost",
     "purecharged_last_session",
     "purecharged_session_cost_incl_vat",
     "purecharged_energy_this_month",
@@ -36,7 +33,6 @@ REMOVED_UNIQUE_IDS = (
     "purecharged_last_session_duration",
     "purecharged_energy_today",
     "purecharged_costs_today",
-    "purecharged_session_count",
     "purecharged_active_sessions",
     "purecharged_sessions_this_month",
     "purecharged_last_session_location",
@@ -56,6 +52,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     async_add_entities([
         PureChargedUserSensor(coordinator),
         PureChargedCardSensor(coordinator),
+        PureChargedSessionCountSensor(coordinator),
+        PureChargedSessionEnergySensor(coordinator),
+        PureChargedSessionDurationSensor(coordinator),
+        PureChargedSessionCostSensor(coordinator),
         PureChargedSessionHistoryCountSensor(coordinator),
         PureChargedUserUsageSensor(coordinator),
         PureChargedStatusSensor(coordinator),
@@ -157,6 +157,55 @@ class PureChargedSessionBaseSensor(PureChargedBaseSensor):
             "city": location.get("city"),
             "country": location.get("countryCode"),
         }
+
+
+class PureChargedSessionCountSensor(PureChargedSessionBaseSensor):
+    _attr_name = "Charging sessions"
+    _attr_unique_id = "purecharged_session_count"
+    _attr_icon = "mdi:counter"
+
+    @property
+    def native_value(self):
+        return (self.coordinator.data.get("session_meta") or {}).get("total", len(self.sessions))
+
+class PureChargedSessionEnergySensor(PureChargedSessionBaseSensor):
+    _attr_name = "Charging energy"
+    _attr_unique_id = "purecharged_session_energy"
+    _attr_icon = "mdi:lightning-bolt"
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_native_unit_of_measurement = "kWh"
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+
+    @property
+    def native_value(self):
+        return self.stats.get("totalKwh")
+
+class PureChargedSessionDurationSensor(PureChargedSessionBaseSensor):
+    _attr_name = "Charging duration"
+    _attr_unique_id = "purecharged_session_duration"
+    _attr_icon = "mdi:timer-outline"
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = "s"
+    _attr_suggested_unit_of_measurement = "h"
+    _attr_suggested_display_precision = 1
+    _attr_state_class = SensorStateClass.TOTAL
+
+    @property
+    def native_value(self):
+        return self.stats.get("totalDurationSeconds")
+
+class PureChargedSessionCostSensor(PureChargedSessionBaseSensor):
+    _attr_name = "Charging costs"
+    _attr_unique_id = "purecharged_session_cost"
+    _attr_icon = "mdi:currency-eur"
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_native_unit_of_measurement = "EUR"
+    _attr_suggested_display_precision = 2
+    _attr_state_class = SensorStateClass.TOTAL
+
+    @property
+    def native_value(self):
+        return self.stats.get("totalCosts")
 
 
 class PureChargedSessionHistoryCountSensor(PureChargedBaseSensor):

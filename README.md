@@ -14,8 +14,8 @@
 
 A Home Assistant integration for your **PureCharged** charging account
 ([my.purecharged.com](https://my.purecharged.com/)). Sign in with your PureCharged
-account and Home Assistant shows your billed usage, your share compared to other users
-and your charge card status.
+account and Home Assistant shows the totals of your charging sessions, your billed usage, your share
+compared to other users and your charge card status.
 
 | | |
 | --- | --- |
@@ -83,6 +83,7 @@ welcome via [issues](https://github.com/Tuncay-Ayhan/purecharged-ha/issues).
 ## Features
 
 - User and charge card status
+- The totals of **My usage** on the PureCharged website: sessions, energy, time and costs
 - Your share of the billed usage compared to a fair share per user
 - Billed usage today
 - Session history stored locally in Home Assistant, deduplicated and capped at
@@ -107,6 +108,7 @@ the whole account are not created as entities.
 | Group | Sensors |
 | --- | --- |
 | User | User, Charging card |
+| Totals | Charging sessions, Charging energy (kWh), Charging duration, Charging costs |
 | Today | User billed usage today |
 | Your share | My share of usage (%), Fair share per user (%), Share difference (%), Share compared to fair share (%), Other users usage (EUR) |
 | Diagnostic | API status, Last API update, Stored session history, User billed usage |
@@ -120,6 +122,9 @@ are only used inside these calculations and are not shown as entities.
 The **today** sensor replaces the daily Utility Meter helper: "User billed usage today" is the
 billed usage added since midnight. It counts from the moment the integration is installed,
 because PureCharged only reports the running month.
+
+The totals are the same numbers as on **My usage** on the website (all sessions of your
+charge cards).
 
 If you upgrade from 1.0.x, the removed account-wide sensors are cleaned up
 automatically.

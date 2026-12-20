@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+
+- Fixed: the session totals were always empty. The integration now reads the same data as
+  "My usage" on the PureCharged website, so these sensors return: Charging sessions, Charging
+  energy, Charging duration and Charging costs.
+
 ## 1.3.0
 
 - Slimmer sensor set. Removed: Last charging session, Last session cost incl. VAT, duration,

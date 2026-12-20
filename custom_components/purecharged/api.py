@@ -132,13 +132,13 @@ class PureChargedApi:
         return await self._get("cards/mine")
 
     async def async_get_sessions(self) -> dict[str, Any]:
-        """Fetch sessions using the POST endpoint used by the PureCharged dashboard.
+        """Fetch your own charging sessions, as shown on "My usage" in the dashboard.
 
-        Keep the established v1 login and shared Home Assistant HTTP session;
-        only the session request itself uses the dashboard's v2 endpoint.
+        The response holds the sessions in ``data`` and the totals (sessions, kWh,
+        duration and costs) in ``meta``.
         """
         api_root = self.base_url.rsplit("/1", 1)[0] if self.base_url.endswith("/1") else self.base_url.rstrip("/")
-        url = f"{api_root}/2/sessions/cpo/mine/fast"
+        url = f"{api_root}/1/sessions/mine"
         headers = {
             **self._headers(),
             "Content-Type": "application/json",
@@ -151,9 +151,8 @@ class PureChargedApi:
         }
         payload = {
             "limit": 100,
-            "sort": {"order": "desc", "field": "createdAt"},
             "skip": 0,
-            "dateField": "endedAt",
+            "sort": {"order": "desc", "field": "startedAt"},
         }
 
         async def request_sessions() -> dict[str, Any]:
