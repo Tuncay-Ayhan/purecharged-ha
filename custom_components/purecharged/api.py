@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import asyncio
-import time
+import json
 import logging
+import math
+import re
+import time
 from typing import Any
 
 import aiohttp
@@ -16,9 +19,40 @@ _LOGGER = logging.getLogger(__name__)
 RATE_LIMIT_BLOCK_SECONDS = 1800
 _RATE_LIMIT_HINTS = ("too many", "too_many", "te veel", "rate limit", "rate_limit")
 
+# When PureCharged blocks logins it says for how long. The block is kept per
+# account here, so a new setup or Reconfigure does not try again too early.
+_BLOCKED_UNTIL: dict[str, float] = {}
+
+
+def _block_key(email: str) -> str:
+    return (email or "").strip().lower()
+
+
+def _blocked_minutes(email: str) -> int:
+    remaining = _BLOCKED_UNTIL.get(_block_key(email), 0.0) - time.monotonic()
+    return max(0, math.ceil(remaining / 60))
+
+
+def _parse_block_minutes(text: str) -> int:
+    """Read "Try again in 24 minute(s)" from the reply; fall back to 30 minutes."""
+    try:
+        message = json.loads(text)["error"]["message"]
+    except (ValueError, KeyError, TypeError):
+        message = text
+    match = re.search(r"(\d+)\s*minute", str(message), re.IGNORECASE)
+    return int(match.group(1)) + 1 if match else RATE_LIMIT_BLOCK_SECONDS // 60
+
 
 class PureChargedApiError(Exception):
     """Raised when the PureCharged API cannot be used."""
+
+
+class PureChargedRateLimited(PureChargedApiError):
+    """PureCharged blocks logins for a while."""
+
+    def __init__(self, minutes: int) -> None:
+        super().__init__("rate_limited")
+        self.minutes = minutes
 
 
 class PureChargedApi:
@@ -41,7 +75,6 @@ class PureChargedApi:
         self.password = password
         self._session = async_get_clientsession(hass)
         self._login_lock = asyncio.Lock()
-        self._blocked_until = 0.0
 
     def _headers(self) -> dict[str, str]:
         return {
@@ -52,6 +85,9 @@ class PureChargedApi:
     async def _login(self, session: aiohttp.ClientSession | None = None) -> None:
         if not self.email or not self.password:
             raise PureChargedApiError("invalid_auth")
+        waiting = _blocked_minutes(self.email)
+        if waiting:
+            raise PureChargedRateLimited(waiting)
 
         headers = {
             "Accept": "application/json",
@@ -79,8 +115,9 @@ class PureChargedApi:
                         text[:200],
                     )
                     if response.status == 429 or any(h in text.lower() for h in _RATE_LIMIT_HINTS):
-                        self._blocked_until = time.monotonic() + RATE_LIMIT_BLOCK_SECONDS
-                        raise PureChargedApiError("rate_limited")
+                        minutes = _parse_block_minutes(text)
+                        _BLOCKED_UNTIL[_block_key(self.email)] = time.monotonic() + minutes * 60
+                        raise PureChargedRateLimited(minutes)
                     if response.status in (401, 403):
                         raise PureChargedApiError("invalid_auth")
                     raise PureChargedApiError(f"Login failed (HTTP {response.status}): {text}")
@@ -108,8 +145,6 @@ class PureChargedApi:
         async with self._login_lock:
             if self.token != failed_token:
                 return
-            if time.monotonic() < self._blocked_until:
-                raise PureChargedApiError("rate_limited")
             await self._login()
 
     async def _get(self, path: str, retry_auth: bool = True) -> dict[str, Any]:
@@ -126,8 +161,8 @@ class PureChargedApi:
                         return await self._get(path, retry_auth=False)
                     raise PureChargedApiError("invalid_auth")
                 if response.status == 429:
-                    self._blocked_until = time.monotonic() + RATE_LIMIT_BLOCK_SECONDS
-                    raise PureChargedApiError("rate_limited")
+                    _BLOCKED_UNTIL[_block_key(self.email)] = time.monotonic() + RATE_LIMIT_BLOCK_SECONDS
+                    raise PureChargedRateLimited(RATE_LIMIT_BLOCK_SECONDS // 60)
                 if response.status != 200:
                     text = (await response.text())[:500]
                     raise PureChargedApiError(f"HTTP {response.status}: {text}")

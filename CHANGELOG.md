@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.4
+
+- PureCharged answers a blocked login with HTTP 401 and the code TOO_MANY_ATTEMPTS, including how
+  many minutes to wait. The integration now reads that, waits exactly that long and shows the
+  minutes in the setup, Reauthenticate and Reconfigure screens.
+- The wait is remembered per account, so a restart, a new setup or Reconfigure does not try again too early.
+
 ## 1.3.3
 
 - The log now shows exactly what PureCharged answers when a login is not accepted (HTTP status and

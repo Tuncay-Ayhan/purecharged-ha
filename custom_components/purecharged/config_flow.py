@@ -12,7 +12,7 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
-from .api import PureChargedApi, PureChargedApiError
+from .api import PureChargedApi, PureChargedApiError, PureChargedRateLimited
 from .const import CONF_DEVICE_TOKEN, CONF_TOKEN, DEFAULT_API_BASE, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -25,6 +25,7 @@ _PASSWORD_SELECTOR = TextSelector(
 
 class PureChargedConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 4
+    _wait_minutes: int = 30
 
     async def _async_authenticate(
         self, email: str, password: str
@@ -41,7 +42,8 @@ class PureChargedConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             _LOGGER.error("PureCharged login failed: %s", err)
             if str(err) == "invalid_auth":
                 return None, "invalid_auth"
-            if str(err) == "rate_limited":
+            if isinstance(err, PureChargedRateLimited):
+                self._wait_minutes = err.minutes
                 return None, "too_many_attempts"
             return None, "cannot_connect"
         except Exception:
@@ -80,7 +82,12 @@ class PureChargedConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_PASSWORD): _PASSWORD_SELECTOR,
             }
         )
-        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="user",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"minutes": str(self._wait_minutes)},
+        )
 
     # ----------------------------------------------------------------- reauth
     async def async_step_reauth(self, entry_data: dict[str, Any]):
@@ -102,7 +109,7 @@ class PureChargedConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="reauth_confirm",
             data_schema=vol.Schema({vol.Required(CONF_PASSWORD): _PASSWORD_SELECTOR}),
-            description_placeholders={"email": email},
+            description_placeholders={"email": email, "minutes": str(self._wait_minutes)},
             errors=errors,
         )
 
@@ -129,4 +136,9 @@ class PureChargedConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_PASSWORD): _PASSWORD_SELECTOR,
             }
         )
-        return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"minutes": str(self._wait_minutes)},
+        )

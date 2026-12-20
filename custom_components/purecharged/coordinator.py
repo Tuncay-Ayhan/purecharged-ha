@@ -9,7 +9,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import PureChargedApi, PureChargedApiError
+from .api import PureChargedApi, PureChargedApiError, PureChargedRateLimited
 from .const import CONF_DEVICE_TOKEN, CONF_TOKEN, DEFAULT_SCAN_INTERVAL
 from homeassistant.util import dt as dt_util
 
@@ -105,9 +105,9 @@ class PureChargedCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 raise ConfigEntryAuthFailed(
                     "PureCharged rejected the stored login. Reconfigure the integration."
                 ) from err
-            if str(err) == "rate_limited":
+            if isinstance(err, PureChargedRateLimited):
                 raise UpdateFailed(
-                    "PureCharged is temporarily blocking logins for this account. "
-                    "The integration waits and tries again later."
+                    "PureCharged blocks logins for this account for about "
+                    f"{err.minutes} more minute(s). The integration waits and tries again later."
                 ) from err
             raise UpdateFailed(str(err)) from err
