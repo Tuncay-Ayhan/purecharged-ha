@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- New sensor **Billed others today**: billed usage of the other users added today (same method as Billed today).
+
 ## 1.4.0
 
 - Clearer sensor names: Total sessions, Total energy, Total time, Total costs, Billed this month,

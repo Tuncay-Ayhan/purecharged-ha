@@ -62,6 +62,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         PureChargedLastUpdateSensor(coordinator),
         # Additive entities: existing unique IDs above remain unchanged.
         PureChargedUserUsageTodaySensor(coordinator),
+        PureChargedOtherUsersUsageTodaySensor(coordinator),
         PureChargedUsageShareSensor(coordinator),
         PureChargedFairShareSensor(coordinator),
         PureChargedShareDifferenceSensor(coordinator),
@@ -462,3 +463,29 @@ class PureChargedUserUsageTodaySensor(PureChargedBaseSensor):
         except (TypeError, ValueError):
             return None
         return self.coordinator.day_baseline.today("user", current)
+
+
+class PureChargedOtherUsersUsageTodaySensor(PureChargedBaseSensor):
+    """Billed usage of the other users added today. Counts from the moment of installation."""
+
+    _attr_name = "Billed others today"
+    _attr_unique_id = "purecharged_other_users_usage_today"
+    _attr_icon = "mdi:account-group-outline"
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_native_unit_of_measurement = "EUR"
+    _attr_suggested_display_precision = 2
+
+    @property
+    def native_value(self):
+        user = self.coordinator.data.get("user") or {}
+        try:
+            mine = float(user.get("usage"))
+            account = float((user.get("account") or {}).get("usage"))
+        except (TypeError, ValueError):
+            return None
+        baseline = self.coordinator.day_baseline
+        mine_today = baseline.today("user", mine)
+        account_today = baseline.today("account", account)
+        if mine_today is None or account_today is None:
+            return None
+        return round(max(account_today - mine_today, 0), 2)
