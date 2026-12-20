@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.3
+
+- The log now shows exactly what PureCharged answers when a login is not accepted (HTTP status and
+  the first part of the reply), so a wrong "too many attempts" message can be traced.
+- A blocked login is only recognised from HTTP 429 or a reply that says so, not from general
+  "try again later" wording.
+
 ## 1.3.2
 
 - Fixed: too many logins. When the token expired, three requests each signed in at the same time,

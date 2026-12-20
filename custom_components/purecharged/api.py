@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+import logging
 from typing import Any
 
 import aiohttp
@@ -10,8 +11,10 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .const import DEFAULT_API_BASE
 
 
+_LOGGER = logging.getLogger(__name__)
+
 RATE_LIMIT_BLOCK_SECONDS = 1800
-_RATE_LIMIT_HINTS = ("too many", "te veel", "rate limit", "try again later", "later opnieuw")
+_RATE_LIMIT_HINTS = ("too many", "too_many", "te veel", "rate limit", "rate_limit")
 
 
 class PureChargedApiError(Exception):
@@ -70,6 +73,11 @@ class PureChargedApi:
             ) as response:
                 if response.status != 200:
                     text = (await response.text())[:500]
+                    _LOGGER.warning(
+                        "PureCharged login was not accepted: HTTP %s, reply: %s",
+                        response.status,
+                        text[:200],
+                    )
                     if response.status == 429 or any(h in text.lower() for h in _RATE_LIMIT_HINTS):
                         self._blocked_until = time.monotonic() + RATE_LIMIT_BLOCK_SECONDS
                         raise PureChargedApiError("rate_limited")
