@@ -185,14 +185,28 @@ class PureChargedSessionDurationSensor(PureChargedSessionBaseSensor):
     _attr_unique_id = "purecharged_session_duration"
     _attr_icon = "mdi:timer-outline"
     _attr_device_class = SensorDeviceClass.DURATION
-    _attr_native_unit_of_measurement = "s"
-    _attr_suggested_unit_of_measurement = "h"
+    _attr_native_unit_of_measurement = "h"
     _attr_suggested_display_precision = 1
     _attr_state_class = SensorStateClass.TOTAL
 
     @property
     def native_value(self):
-        return self.stats.get("totalDurationSeconds")
+        seconds = self.stats.get("totalDurationSeconds")
+        if seconds is None:
+            return None
+        return round(float(seconds) / 3600, 2)
+
+    @property
+    def extra_state_attributes(self):
+        seconds = self.stats.get("totalDurationSeconds")
+        if seconds is None:
+            return {}
+        seconds = int(seconds)
+        days, rest = divmod(seconds, 86400)
+        hours, rest = divmod(rest, 3600)
+        minutes = rest // 60
+        text = (f"{days} d " if days else "") + f"{hours} h {minutes} min"
+        return {"formatted": text, "seconds": seconds}
 
 class PureChargedSessionCostSensor(PureChargedSessionBaseSensor):
     _attr_name = "Total costs"
