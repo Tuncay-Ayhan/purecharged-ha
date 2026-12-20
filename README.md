@@ -82,7 +82,8 @@ welcome via [issues](https://github.com/Tuncay-Ayhan/purecharged-ha/issues).
 
 ## Features
 
-- Account, user and charge card status
+- User and charge card status
+- Your share of the billed usage compared to a fair share per user
 - Charging sessions: total count, energy (kWh), duration and costs
 - Costs including VAT
 - Totals per **month** and per **year** (sessions, energy, costs)
@@ -103,18 +104,32 @@ request.
 
 ## Sensors
 
+Only data that belongs to **you** (the signed-in user) is exposed. Account-wide
+numbers such as the company name, active users, connectors and EVSE controllers of
+the whole account are not created as entities.
+
 | Group | Sensors |
 | --- | --- |
-| Account | Account, User, Active users, Active connectors, EVSE controllers, Charging card |
+| User | User, Charging card |
 | Totals | Charging sessions, Charging energy, Charging duration, Charging costs, Charging costs incl. VAT |
 | Month / year | Charging sessions / energy / costs this month and this year |
 | Last session | Last charging session, Last session location, operator, energy, cost incl. VAT, duration |
 | Active | Active charging sessions |
-| Diagnostic | API status, Last API update, Stored session history, User billed usage, Account billed usage |
+| Your share | My share of usage (%), Fair share per user (%), Share difference (%), Share compared to fair share (%), Other users usage (EUR) |
+| Diagnostic | API status, Last API update, Stored session history, User billed usage |
+
+The **share sensors** replace the template helpers you would otherwise build by hand.
+"My share of usage" is your billed usage divided by the billed usage of the whole
+account, "Fair share per user" is 100% divided by the number of active users, and
+"Share difference" is the gap between the two in percentage points. The account totals
+are only used inside these calculations and are not shown as entities.
 
 Note: the "costs this month" and "costs this year" sensors are the amount **excluding VAT**
 as reported by the operator; "Charging costs incl. VAT" and "Last session cost incl. VAT"
 include VAT.
+
+If you upgrade from 1.0.x, the removed account-wide sensors are cleaned up
+automatically.
 
 ## Installation
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Only user related sensors remain. Removed: Account, Account billed usage, Active users,
+  Active connectors, EVSE controllers. Existing entries are removed automatically.
+- New share sensors: My share of usage, Fair share per user, Share difference, Share
+  compared to fair share, Other users usage.
+- The account name is no longer added as an attribute on every sensor.
+
 ## 1.0.1
 
 - Reconfigure now refuses a login from a different PureCharged account.

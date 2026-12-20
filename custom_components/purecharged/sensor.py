@@ -4,6 +4,7 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, Sen
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -11,15 +12,28 @@ from .const import ATTRIBUTION, DOMAIN
 from .coordinator import PureChargedCoordinator
 
 
+# Account-wide entities that were removed in 1.1.0. Only data that belongs to
+# the signed-in user is exposed now.
+REMOVED_UNIQUE_IDS = (
+    "purecharged_account",
+    "purecharged_account_usage",
+    "purecharged_active_users",
+    "purecharged_active_connectors",
+    "purecharged_evse_controllers",
+)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     coordinator: PureChargedCoordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
 
+    registry = er.async_get(hass)
+    for unique_id in REMOVED_UNIQUE_IDS:
+        entity_id = registry.async_get_entity_id("sensor", DOMAIN, unique_id)
+        if entity_id:
+            registry.async_remove(entity_id)
+
     async_add_entities([
-        PureChargedAccountSensor(coordinator),
         PureChargedUserSensor(coordinator),
-        PureChargedActiveUsersSensor(coordinator),
-        PureChargedActiveConnectorsSensor(coordinator),
-        PureChargedEvseControllersSensor(coordinator),
         PureChargedCardSensor(coordinator),
         PureChargedSessionCountSensor(coordinator),
         PureChargedSessionEnergySensor(coordinator),
@@ -29,7 +43,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         PureChargedLastSessionSensor(coordinator),
         PureChargedSessionHistoryCountSensor(coordinator),
         PureChargedUserUsageSensor(coordinator),
-        PureChargedAccountUsageSensor(coordinator),
         PureChargedStatusSensor(coordinator),
         PureChargedLastUpdateSensor(coordinator),
         # Additive entities: existing unique IDs above remain unchanged.
@@ -45,6 +58,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         PureChargedLastSessionEnergySensor(coordinator),
         PureChargedLastSessionCostInclVatSensor(coordinator),
         PureChargedLastSessionDurationSensor(coordinator),
+        PureChargedUsageShareSensor(coordinator),
+        PureChargedFairShareSensor(coordinator),
+        PureChargedShareDifferenceSensor(coordinator),
+        PureChargedShareVsFairSensor(coordinator),
+        PureChargedOtherUsersUsageSensor(coordinator),
     ])
 
 
@@ -62,22 +80,6 @@ class PureChargedBaseSensor(CoordinatorEntity[PureChargedCoordinator], SensorEnt
             "model": "PureCharged Account",
             "configuration_url": "https://my.purecharged.com/",
         }
-
-    @property
-    def extra_state_attributes(self):
-        account = self.coordinator.data.get("account", {})
-        return {"account_name": account.get("name")}
-
-
-class PureChargedAccountSensor(PureChargedBaseSensor):
-    _attr_name = "Account"
-    _attr_unique_id = "purecharged_account"
-    _attr_icon = "mdi:office-building"
-
-    @property
-    def native_value(self):
-        return self.coordinator.data["account"].get("name")
-
 
 class PureChargedUserSensor(PureChargedBaseSensor):
     _attr_name = "User"
@@ -97,49 +99,16 @@ class PureChargedUserSensor(PureChargedBaseSensor):
             "roles": user.get("roles") or [],
             "is_active": user.get("isActive"),
             "language": user.get("defaultLangCode"),
-            "account_name": account.get("name"),
             "account_type": user.get("accountType"),
             "billing_country": user.get("accountBillingCountry"),
             "billing_currency": account.get("billingCurrency"),
             "num_cards": user.get("numCards"),
-            "num_active_connectors": user.get("numActiveConnectors"),
-            "num_evse_controllers": user.get("numEvseControllers"),
             "card_statuses": user.get("cardStatuses") or [],
             "platform_features": [
                 item.get("name") for item in user.get("platformFeatures", [])
                 if isinstance(item, dict) and item.get("name")
             ],
         }
-
-
-class PureChargedActiveUsersSensor(PureChargedBaseSensor):
-    _attr_name = "Active users"
-    _attr_unique_id = "purecharged_active_users"
-    _attr_icon = "mdi:account-multiple"
-
-    @property
-    def native_value(self):
-        return self.coordinator.data["account"].get("activeUsers")
-
-
-class PureChargedActiveConnectorsSensor(PureChargedBaseSensor):
-    _attr_name = "Active connectors"
-    _attr_unique_id = "purecharged_active_connectors"
-    _attr_icon = "mdi:ev-plug-type2"
-
-    @property
-    def native_value(self):
-        return self.coordinator.data["user"].get("numActiveConnectors")
-
-
-class PureChargedEvseControllersSensor(PureChargedBaseSensor):
-    _attr_name = "EVSE controllers"
-    _attr_unique_id = "purecharged_evse_controllers"
-    _attr_icon = "mdi:ev-station"
-
-    @property
-    def native_value(self):
-        return self.coordinator.data["user"].get("numEvseControllers")
 
 
 class PureChargedCardSensor(PureChargedBaseSensor):
@@ -299,19 +268,6 @@ class PureChargedUserUsageSensor(PureChargedBaseSensor):
     @property
     def native_value(self):
         return self.coordinator.data["user"].get("usage")
-
-
-class PureChargedAccountUsageSensor(PureChargedBaseSensor):
-    _attr_name = "Account billed usage"
-    _attr_unique_id = "purecharged_account_usage"
-    _attr_icon = "mdi:currency-eur"
-    _attr_device_class = SensorDeviceClass.MONETARY
-    _attr_native_unit_of_measurement = "EUR"
-    _attr_entity_category = EntityCategory.DIAGNOSTIC
-
-    @property
-    def native_value(self):
-        return (self.coordinator.data["user"].get("account") or {}).get("usage")
 
 
 class PureChargedStatusSensor(PureChargedBaseSensor):
@@ -557,3 +513,115 @@ class PureChargedLastSessionDurationSensor(PureChargedExtendedSessionSensor):
         session = self.latest_session or {}
         value = session.get("durationSeconds")
         return round(float(value)) if value is not None else None
+
+
+class PureChargedShareBaseSensor(PureChargedBaseSensor):
+    """Your share of the billed usage, calculated from the data PureCharged returns.
+
+    The account totals are only used for these calculations and are not
+    exposed as entities.
+    """
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 2
+
+    @property
+    def _user_usage(self) -> float | None:
+        return self._number(self.coordinator.data["user"].get("usage"))
+
+    @property
+    def _account_usage(self) -> float | None:
+        return self._number((self.coordinator.data["user"].get("account") or {}).get("usage"))
+
+    @property
+    def _active_users(self) -> float | None:
+        return self._number(self.coordinator.data["account"].get("activeUsers"))
+
+    @property
+    def _share(self) -> float | None:
+        if self._user_usage is None or not self._account_usage:
+            return None
+        return self._user_usage / self._account_usage * 100
+
+    @property
+    def _fair_share(self) -> float | None:
+        if not self._active_users:
+            return None
+        return 100 / self._active_users
+
+    @staticmethod
+    def _number(value) -> float | None:
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
+
+
+class PureChargedUsageShareSensor(PureChargedShareBaseSensor):
+    _attr_name = "My share of usage"
+    _attr_unique_id = "purecharged_usage_share"
+    _attr_icon = "mdi:chart-pie"
+    _attr_native_unit_of_measurement = "%"
+
+    @property
+    def native_value(self):
+        share = self._share
+        return None if share is None else round(share, 2)
+
+
+class PureChargedFairShareSensor(PureChargedShareBaseSensor):
+    _attr_name = "Fair share per user"
+    _attr_unique_id = "purecharged_fair_share"
+    _attr_icon = "mdi:scale-balance"
+    _attr_native_unit_of_measurement = "%"
+
+    @property
+    def native_value(self):
+        fair = self._fair_share
+        return None if fair is None else round(fair, 2)
+
+
+class PureChargedShareDifferenceSensor(PureChargedShareBaseSensor):
+    """My share minus the fair share, in percentage points."""
+
+    _attr_name = "Share difference"
+    _attr_unique_id = "purecharged_share_difference"
+    _attr_icon = "mdi:plus-minus-variant"
+    _attr_native_unit_of_measurement = "%"
+
+    @property
+    def native_value(self):
+        share, fair = self._share, self._fair_share
+        if share is None or fair is None:
+            return None
+        return round(share - fair, 2)
+
+
+class PureChargedShareVsFairSensor(PureChargedShareBaseSensor):
+    """My share compared to the fair share, as a relative percentage."""
+
+    _attr_name = "Share compared to fair share"
+    _attr_unique_id = "purecharged_share_vs_fair"
+    _attr_icon = "mdi:percent-outline"
+    _attr_native_unit_of_measurement = "%"
+
+    @property
+    def native_value(self):
+        share, fair = self._share, self._fair_share
+        if share is None or not fair:
+            return None
+        return round((share / fair - 1) * 100, 1)
+
+
+class PureChargedOtherUsersUsageSensor(PureChargedShareBaseSensor):
+    _attr_name = "Other users usage"
+    _attr_unique_id = "purecharged_other_users_usage"
+    _attr_icon = "mdi:account-group-outline"
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_native_unit_of_measurement = "EUR"
+
+    @property
+    def native_value(self):
+        if self._user_usage is None or self._account_usage is None:
+            return None
+        return round(self._account_usage - self._user_usage, 2)
