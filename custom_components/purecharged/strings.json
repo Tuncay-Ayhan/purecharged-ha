@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PureCharged",
+        "description": "Sign in with your PureCharged account (the one you use on my.purecharged.com).\n\n**Important:** this integration keeps its own login. Do not sign in to the PureCharged website with the same account at the same time, because the session tokens will invalidate each other. If that happens, use **Reconfigure** on the integration.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate PureCharged",
+        "description": "PureCharged rejected the stored login for {email}. Enter your password again to continue.",
+        "data": {
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure PureCharged",
+        "description": "Sign in again to refresh the login of this integration. Use this when the website login has invalidated the integration's token.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid email address or password.",
+      "cannot_connect": "Could not connect to PureCharged (E-Flux).",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This PureCharged account is already configured.",
+      "single_instance_allowed": "Only one PureCharged account can be configured.",
+      "reauth_successful": "Reauthentication was successful.",
+      "reconfigure_successful": "Reconfiguration was successful."
+    }
+  }
+}

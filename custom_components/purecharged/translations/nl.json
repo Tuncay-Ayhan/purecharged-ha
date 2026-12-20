@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PureCharged",
+        "description": "Log in met je PureCharged-account (dezelfde als op my.purecharged.com).\n\n**Belangrijk:** deze integratie heeft een eigen login. Log niet tegelijk met hetzelfde account in op de PureCharged-website, want de sessietokens maken elkaar dan ongeldig. Gebeurt dat toch, gebruik dan **Opnieuw configureren** bij de integratie.",
+        "data": {
+          "email": "E-mailadres",
+          "password": "Wachtwoord"
+        }
+      },
+      "reauth_confirm": {
+        "title": "PureCharged opnieuw verifiëren",
+        "description": "PureCharged heeft de opgeslagen login voor {email} geweigerd. Voer je wachtwoord opnieuw in om verder te gaan.",
+        "data": {
+          "password": "Wachtwoord"
+        }
+      },
+      "reconfigure": {
+        "title": "PureCharged opnieuw configureren",
+        "description": "Log opnieuw in om de login van deze integratie te vernieuwen. Gebruik dit als de login op de website het token van de integratie ongeldig heeft gemaakt.",
+        "data": {
+          "email": "E-mailadres",
+          "password": "Wachtwoord"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Ongeldig e-mailadres of wachtwoord.",
+      "cannot_connect": "Kan geen verbinding maken met PureCharged (E-Flux).",
+      "unknown": "Onverwachte fout."
+    },
+    "abort": {
+      "already_configured": "Dit PureCharged-account is al geconfigureerd.",
+      "single_instance_allowed": "Er kan maar één PureCharged-account worden geconfigureerd.",
+      "reauth_successful": "Opnieuw verifiëren is gelukt.",
+      "reconfigure_successful": "Opnieuw configureren is gelukt."
+    }
+  }
+}
