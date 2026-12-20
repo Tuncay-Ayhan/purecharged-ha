@@ -110,6 +110,8 @@ class PureChargedConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             email = user_input.get(CONF_EMAIL, "").strip()
             auth, error = await self._async_authenticate(email, user_input.get(CONF_PASSWORD, ""))
+            if auth and entry.unique_id and entry.unique_id != email.lower():
+                auth, error = None, "wrong_account"
             if auth:
                 return self.async_update_reload_and_abort(
                     entry,

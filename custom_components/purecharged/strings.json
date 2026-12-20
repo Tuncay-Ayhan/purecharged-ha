@@ -28,7 +28,8 @@
     "error": {
       "invalid_auth": "Invalid email address or password.",
       "cannot_connect": "Could not connect to PureCharged (E-Flux).",
-      "unknown": "Unexpected error."
+      "unknown": "Unexpected error.",
+      "wrong_account": "This login belongs to a different PureCharged account. Use the account this integration was set up with, or remove the integration and add it again."
     },
     "abort": {
       "already_configured": "This PureCharged account is already configured.",

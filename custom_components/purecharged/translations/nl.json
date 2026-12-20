@@ -28,7 +28,8 @@
     "error": {
       "invalid_auth": "Ongeldig e-mailadres of wachtwoord.",
       "cannot_connect": "Kan geen verbinding maken met PureCharged (E-Flux).",
-      "unknown": "Onverwachte fout."
+      "unknown": "Onverwachte fout.",
+      "wrong_account": "Deze login hoort bij een ander PureCharged-account. Gebruik het account waarmee de integratie is ingesteld, of verwijder de integratie en voeg hem opnieuw toe."
     },
     "abort": {
       "already_configured": "Dit PureCharged-account is al geconfigureerd.",

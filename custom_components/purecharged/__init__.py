@@ -38,6 +38,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Bring entries from older versions up to the current config flow version."""
+    if entry.version < 4:
+        email = str(entry.data.get(CONF_EMAIL, "")).strip().lower()
+        hass.config_entries.async_update_entry(
+            entry,
+            unique_id=entry.unique_id or (email or None),
+            version=4,
+        )
+    return True
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
